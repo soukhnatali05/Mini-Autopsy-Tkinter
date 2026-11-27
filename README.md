@@ -96,6 +96,13 @@ each module's numbers were reconciled against Autopsy (e.g. account count,
 Recycle-Bin executables, filesystem-deleted count), with discrepancies
 explained in the project report.
 
+## Authors
+
+- Natali Soukh ([@soukhnatali05](https://github.com/soukhnatali05))
+- Zainab Taha ([@zainabthaa](https://github.com/zainabthaa))
+
+Built for CS 4065 Digital Forensics (NIST Hacking Case).
+
 ## License
 
 MIT — teaching project.
