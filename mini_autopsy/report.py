@@ -44,10 +44,11 @@ PAGE = """<!doctype html>
  #side .foot{padding:10px 16px;border-top:1px solid #24415f;font-size:11px;color:#8aa0b6;word-break:break-all}
  /* main */
  #main{flex:1;height:100vh;overflow:auto;padding:26px 34px}
- h1{font-size:21px;margin:0 0 2px} .sub{color:var(--muted);margin:0 0 20px;font-size:13px}
- .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 22px}
- .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
- .card .k{color:var(--muted);font-size:12px} .card .v{font:700 26px Segoe UI;color:var(--accent)}
+ h1{font-size:21px;margin:0 0 2px} .sub{color:var(--muted);margin:0 0 20px;font-size:13px;overflow-wrap:anywhere}
+ .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:0 0 22px}
+ .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:hidden}
+ .card .k{color:var(--muted);font-size:12px} .card .v{font:700 26px Segoe UI;color:var(--accent);overflow-wrap:anywhere;word-break:break-word}
+ .card .v.mono{font-size:12.5px;font-weight:600;line-height:1.35}
  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px}
  .panel h2{margin:0 0 12px;font-size:15px}
  table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -81,7 +82,7 @@ PAGE = """<!doctype html>
 <script>window.DATA = __DATA__;</script>
 <script>
 const D = window.DATA, main = document.getElementById('main'), nav = document.getElementById('nav');
-const PAGESIZE = 50;
+const PAGESIZE = 25;
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
 
 function buildNav(){
@@ -112,7 +113,7 @@ function overview(){
   const chips=el('div','cards');
   [['Image size',D.image.size_gb+' GB'],['MD5',D.image.md5],['SHA-256',D.image.sha256.slice(0,20)+'…'],
    ['Partitions',String(D.image.partitions)],['Modules',String(D.modules.length)]].forEach(([k,v])=>{
-     const c=el('div','card');c.appendChild(el('div','k',k));const vv=el('div','v',v);vv.style.fontSize='15px';vv.classList.add('mono');c.appendChild(vv);chips.appendChild(c);});
+     const c=el('div','card');c.appendChild(el('div','k',k));const vv=el('div','v',v);vv.classList.add('mono');c.appendChild(vv);chips.appendChild(c);});
   main.appendChild(chips);
   // metric cards
   const cards=el('div','cards');
