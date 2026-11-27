@@ -9,3 +9,4 @@ out/
 *.E01
 SCHARDT.*
 .DS_Store
+launch-gui.bat

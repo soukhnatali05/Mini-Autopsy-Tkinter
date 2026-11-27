@@ -84,8 +84,17 @@ def main(argv=None):
     a.add_argument("--no-hash-image", action="store_true",
                    help="skip the full-image MD5/SHA-256 (faster for testing)")
     a.set_defaults(func=cmd_analyze)
+
+    g = sub.add_parser("gui", help="launch the desktop app (point-and-click)")
+    g.set_defaults(func=lambda args: _launch_gui())
+
     args = p.parse_args(argv)
     args.func(args)
+
+
+def _launch_gui():
+    from .gui import main as gui_main
+    gui_main()
 
 
 if __name__ == "__main__":

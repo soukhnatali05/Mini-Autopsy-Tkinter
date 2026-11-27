@@ -37,6 +37,18 @@ point the tool at the first part.
 
 ## Usage
 
+### Desktop app (point-and-click)
+
+```bash
+python -m mini_autopsy gui
+```
+
+Opens a small window: pick the image, tick the modules, press **Run analysis**,
+watch the live progress/log, and the HTML report opens automatically when it
+finishes.
+
+### Command line
+
 ```bash
 # run the default modules on a split raw image (pass the first part)
 python -m mini_autopsy analyze --image /path/SCHARDT.001 --out ./report --modules all
