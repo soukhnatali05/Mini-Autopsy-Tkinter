@@ -164,5 +164,11 @@ def run(image, custody, workdir):
 
     findings = [{"label": "Images recovered", "value": str(len(gallery)),
                  "detail": "%d from filesystem, %d carved from raw image" % (from_fs, from_carve)}]
-    return {"module": NAME, "title": TITLE, "findings": findings,
-            "stats": {"images_recovered": len(gallery)}, "images": gallery}
+    tables = [{
+        "name": "Recovered images (%d)" % len(gallery),
+        "columns": ["Dimensions", "Source"],
+        "rows": [[im["dim"], im["label"]] for im in gallery],
+    }]
+    return {"module": NAME, "title": TITLE, "findings": findings, "tables": tables,
+            "stats": {"images_recovered": len(gallery), "images_from_fs": from_fs,
+                      "images_carved": from_carve}, "images": gallery}

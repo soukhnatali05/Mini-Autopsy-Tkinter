@@ -85,7 +85,9 @@ def run(image, custody, workdir):
     stats["recycled_executables"] = exe_count
     findings.insert(0, {"label": "Executables in Recycle Bin", "value": str(exe_count),
                         "detail": "counted Dc*.exe across all SID folders"})
-    for orig in originals:
-        findings.append({"label": "Recovered original name", "value": orig.split("\\")[-1],
-                         "detail": orig})
-    return {"module": NAME, "title": TITLE, "findings": findings, "stats": stats}
+    tables = [{
+        "name": "Recovered deleted items (%d)" % len(originals),
+        "columns": ["Original name", "Original path"],
+        "rows": [[o.split("\\")[-1], o] for o in originals],
+    }]
+    return {"module": NAME, "title": TITLE, "findings": findings, "tables": tables, "stats": stats}

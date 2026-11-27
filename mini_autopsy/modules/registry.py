@@ -43,6 +43,7 @@ def _epoch_to_utc(value):
 
 def run(image, custody, workdir):
     findings = []
+    tables = []
     stats = {}
     hives = {}
     for name, path in HIVE_PATHS.items():
@@ -91,8 +92,10 @@ def run(image, custody, workdir):
         names = [k.name for k in _subkeys(hives["sam"], "\\SAM\\Domains\\Account\\Users\\Names")]
         if names:
             stats["accounts"] = len(names)
-            findings.append({"label": "User accounts (%d)" % len(names), "value": ", ".join(names),
+            findings.append({"label": "User accounts", "value": str(len(names)),
                              "detail": "SAM\\Domains\\Account\\Users\\Names"})
+            tables.append({"name": "User accounts (%d)" % len(names),
+                           "columns": ["Account name"], "rows": [[n] for n in names]})
 
     # ---- Installed software (SOFTWARE\...\Uninstall) ----
     if "software" in hives:
@@ -108,11 +111,15 @@ def run(image, custody, workdir):
         KEYWORDS = ("ethereal", "stumbler", "winpcap", "cain", "anonymizer", "look@lan",
                     "123", "password", "sniff", "cute", "nmap", "wireshark")
         flagged = [p for p in progs if any(k in p.lower() for k in KEYWORDS)]
-        findings.append({"label": "Installed programs", "value": "%d found" % len(progs),
-                         "detail": "; ".join(progs[:40]) + (" …" if len(progs) > 40 else "")})
+        stats["hacking_tools"] = len(flagged)
+        findings.append({"label": "Installed programs", "value": str(len(progs)),
+                         "detail": "from the SOFTWARE\\...\\Uninstall key"})
         if flagged:
-            findings.append({"label": "Security / hacking tools flagged", "value": ", ".join(flagged),
-                             "detail": "matched against a hacking-tool keyword list"})
+            findings.append({"label": "Security / hacking tools flagged", "value": str(len(flagged)),
+                             "detail": "; ".join(flagged)})
+        tables.append({"name": "Installed programs (%d)" % len(progs),
+                       "columns": ["Program", "Flagged?"],
+                       "rows": [[p, ("HACKING TOOL" if p in flagged else "")] for p in progs]})
 
     # ---- Network cards (SOFTWARE\...\NetworkCards) ----
     if "software" in hives:
@@ -122,6 +129,7 @@ def run(image, custody, workdir):
             if d:
                 nics.append(d)
         if nics:
+            stats["network_cards"] = len(nics)
             findings.append({"label": "Network cards (%d)" % len(nics), "value": "; ".join(nics), "detail": ""})
 
     # ---- USB storage devices (SYSTEM\...\USBSTOR) ----
@@ -129,7 +137,9 @@ def run(image, custody, workdir):
         usb = [k.name for k in _subkeys(hives["system"], "\\ControlSet001\\Enum\\USBSTOR")]
         if usb:
             stats["usb_devices"] = len(usb)
-            findings.append({"label": "USB storage devices (%d)" % len(usb), "value": "; ".join(usb[:8]),
+            findings.append({"label": "USB storage devices", "value": str(len(usb)),
                              "detail": "SYSTEM\\ControlSet001\\Enum\\USBSTOR"})
+            tables.append({"name": "USB storage devices (%d)" % len(usb),
+                           "columns": ["Device"], "rows": [[u] for u in usb]})
 
-    return {"module": NAME, "title": TITLE, "findings": findings, "stats": stats}
+    return {"module": NAME, "title": TITLE, "findings": findings, "tables": tables, "stats": stats}

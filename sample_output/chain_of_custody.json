@@ -1,13 +1,12 @@
 [
   {
-    "time_utc": "2026-11-27T01:40:30+00:00",
-    "action": "open-image",
-    "target": "SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008",
-    "size_bytes": 4871301120,
-    "partitions": 4
+    "time_utc": "2026-11-27T12:38:06+00:00",
+    "action": "source",
+    "target": "Disk Image or VM File",
+    "path": "C:/Forensics/NIST/Working/SCHARDT.001"
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-image",
     "target": "SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008",
     "md5": "aee4fcd9301c03b3b054623ca261959a",
@@ -15,7 +14,7 @@
     "bytes": 4871301120
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-artifact",
     "target": "hive:software",
     "md5": "85af9ce354890337ceb62c712607372d",
@@ -23,7 +22,7 @@
     "bytes": 8650752
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-artifact",
     "target": "hive:system",
     "md5": "3e4f17d1e4d84e276658f36ebbda18df",
@@ -31,7 +30,7 @@
     "bytes": 2621440
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-artifact",
     "target": "hive:sam",
     "md5": "e389433f2b6ef1633f01a2013368fd57",
@@ -39,7 +38,7 @@
     "bytes": 262144
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-artifact",
     "target": "file:irunin.ini",
     "md5": "4cae7cbee2c6022cbf9e30874042c091",
@@ -47,7 +46,7 @@
     "bytes": 18197
   },
   {
-    "time_utc": "2026-11-27T01:40:43+00:00",
+    "time_utc": "2026-11-27T12:38:15+00:00",
     "action": "hash-artifact",
     "target": "file:INFO2:S-1-5-21-2000478354-688789844-1708537768-1003",
     "md5": "feb4b138086193c9efd98877c93b1a2d",

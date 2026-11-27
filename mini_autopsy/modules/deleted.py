@@ -8,12 +8,13 @@ NAME = "deleted"
 TITLE = "Deleted files reported by the filesystem"
 
 MAX_DEPTH = 12
+MAX_ROWS = 5000   # cap rows kept for the table
 
 
 def run(image, custody, workdir):
     deleted_count = 0
     scanned = 0
-    samples = []
+    rows = []
     visited = set()
 
     def walk(directory, path, depth):
@@ -33,8 +34,9 @@ def run(image, custody, workdir):
             allocated = entry.info.name.flags & pytsk3.TSK_FS_NAME_FLAG_ALLOC
             if not allocated:
                 deleted_count += 1
-                if len(samples) < 25:
-                    samples.append(path + "/" + name)
+                if len(rows) < MAX_ROWS:
+                    size = meta.size if meta else 0
+                    rows.append([name, ("dir" if is_dir else "file"), size, (path + "/" + name) or "/"])
             if is_dir and meta and meta.addr not in visited:
                 visited.add(meta.addr)
                 try:
@@ -52,8 +54,10 @@ def run(image, custody, workdir):
         {"label": "Files reported deleted (filesystem)", "value": str(deleted_count),
          "detail": "directory entries flagged UNALLOCATED; %d entries scanned" % scanned},
     ]
-    for s in samples:
-        findings.append({"label": "deleted", "value": s.split("/")[-1], "detail": s})
-
-    return {"module": NAME, "title": TITLE, "findings": findings,
+    tables = [{
+        "name": "Deleted files (%d)" % deleted_count,
+        "columns": ["Name", "Type", "Size", "Path"],
+        "rows": rows,
+    }]
+    return {"module": NAME, "title": TITLE, "findings": findings, "tables": tables,
             "stats": {"deleted_files": deleted_count, "entries_scanned": scanned}}

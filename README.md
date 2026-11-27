@@ -11,6 +11,21 @@ It is deliberately **not** a re-implementation of Autopsy — it targets the
 specific artifacts the investigation relied on, so each module's output can be
 **cross-validated against Autopsy**.
 
+The report is a self-contained single-page app: a **dashboard** (counts + a
+chart), a **sidebar** of categories, **searchable / paginated tables** (so a
+category with thousands of rows stays usable), and a **recovered-image
+gallery**.
+
+### Data source types
+
+Like Autopsy's "Select Data Source Type", you can analyze:
+
+| Type | Input | What runs |
+|---|---|---|
+| **Disk Image or VM File** | raw `dd` / split image | all modules |
+| **Logical Files** | a folder on disk | file listing + image gallery |
+| **Unallocated Space Image File** | a raw blob | signature carving only |
+
 ## What it extracts
 
 | Module | What it reports |

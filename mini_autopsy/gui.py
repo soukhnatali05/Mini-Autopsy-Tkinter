@@ -1,9 +1,9 @@
 """Desktop app (Tkinter) front-end for mini-autopsy.
 
-Pick an image and the modules to run, press Run, watch the live progress /
-log, and the HTML report opens automatically when the analysis finishes.
-The heavy work runs on a background thread so the window stays responsive;
-updates are marshalled back to the UI thread through a queue.
+Pick a data source and the modules to run, press Run, watch the live
+progress / log, and the HTML report opens automatically when the analysis
+finishes. The heavy work runs on a background thread so the window stays
+responsive; updates are marshalled back to the UI thread through a queue.
 """
 import os
 import queue
@@ -13,19 +13,22 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from . import __version__
-from .image import Image
-from .custody import Custody
-from .report import render
+from .core import run_analysis
 from . import modules as mods
 
-KNOWN_MD5 = "aee4fcd9301c03b3b054623ca261959a"  # NIST SCHARDT acquisition hash
+# Autopsy-style data source types -> internal source_kind
+SOURCE_TYPES = [
+    ("Disk Image or VM File", "disk"),
+    ("Logical Files (folder)", "logical"),
+    ("Unallocated Space Image File", "unalloc"),
+]
 
 MODULE_LABELS = [
     ("registry", "Registry  (OS, accounts, software, NICs, USB)"),
-    ("identity", "Identity  (Look@LAN irunin.ini — Greg = Mr Evil)"),
+    ("identity", "Identity  (Look@LAN irunin.ini - Greg = Mr Evil)"),
     ("recycle", "Recycle Bin  (INFO2 deleted executables)"),
     ("deleted", "Deleted files  (filesystem-reported count)"),
-    ("carve", "Carve images  (JPEG/PNG — slower)"),
+    ("carve", "Carve images  (JPEG/PNG gallery - slower)"),
 ]
 
 
@@ -34,8 +37,8 @@ class App:
         self.root = root
         self.q = queue.Queue()
         root.title("mini-autopsy  v%s" % __version__)
-        root.geometry("680x560")
-        root.minsize(620, 520)
+        root.geometry("680x580")
+        root.minsize(620, 540)
 
         pad = {"padx": 12, "pady": 6}
         style = ttk.Style()
@@ -48,38 +51,50 @@ class App:
         header.pack(fill="x")
         tk.Label(header, text="mini-autopsy", bg="#1f4e79", fg="white",
                  font=("Segoe UI Semibold", 16)).pack(anchor="w", padx=14, pady=(10, 0))
-        tk.Label(header, text="triage tool  ·  NIST Hacking Case", bg="#1f4e79",
+        tk.Label(header, text="triage tool  -  NIST Hacking Case", bg="#1f4e79",
                  fg="#cdd9e5", font=("Segoe UI", 9)).pack(anchor="w", padx=14, pady=(0, 10))
 
-        # --- image + output pickers ---
+        # --- data-source type + pickers ---
         form = ttk.Frame(root)
         form.pack(fill="x", **pad)
-        ttk.Label(form, text="Image (first split part):").grid(row=0, column=0, sticky="w")
+        ttk.Label(form, text="Data source type:").grid(row=0, column=0, sticky="w")
+        self.src_var = tk.StringVar(value=SOURCE_TYPES[0][0])
+        src_combo = ttk.Combobox(form, textvariable=self.src_var, state="readonly",
+                                 values=[s[0] for s in SOURCE_TYPES], width=40)
+        src_combo.grid(row=0, column=1, sticky="w", padx=6)
+        src_combo.bind("<<ComboboxSelected>>", self.on_source_change)
+
+        self.src_label = ttk.Label(form, text="Image (first split part):")
+        self.src_label.grid(row=1, column=0, sticky="w", pady=(6, 0))
         self.image_var = tk.StringVar(value=r"C:\Forensics\NIST\Working\SCHARDT.001")
-        ttk.Entry(form, textvariable=self.image_var, width=58).grid(row=0, column=1, sticky="we", padx=6)
-        ttk.Button(form, text="Browse…", command=self.pick_image).grid(row=0, column=2)
-        ttk.Label(form, text="Output folder:").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        ttk.Entry(form, textvariable=self.image_var, width=58).grid(row=1, column=1, sticky="we", padx=6, pady=(6, 0))
+        ttk.Button(form, text="Browse...", command=self.pick_image).grid(row=1, column=2, pady=(6, 0))
+
+        ttk.Label(form, text="Output folder:").grid(row=2, column=0, sticky="w", pady=(6, 0))
         self.out_var = tk.StringVar(value=os.path.join(os.getcwd(), "report"))
-        ttk.Entry(form, textvariable=self.out_var, width=58).grid(row=1, column=1, sticky="we", padx=6, pady=(6, 0))
-        ttk.Button(form, text="Browse…", command=self.pick_out).grid(row=1, column=2, pady=(6, 0))
+        ttk.Entry(form, textvariable=self.out_var, width=58).grid(row=2, column=1, sticky="we", padx=6, pady=(6, 0))
+        ttk.Button(form, text="Browse...", command=self.pick_out).grid(row=2, column=2, pady=(6, 0))
         form.columnconfigure(1, weight=1)
 
         # --- modules ---
-        box = ttk.LabelFrame(root, text="Modules to run")
+        box = ttk.LabelFrame(root, text="Modules to run (for a disk image)")
         box.pack(fill="x", **pad)
         self.mod_vars = {}
+        self.mod_btns = {}
         for i, (name, label) in enumerate(MODULE_LABELS):
             var = tk.BooleanVar(value=(name in mods.DEFAULT))
             self.mod_vars[name] = var
-            ttk.Checkbutton(box, text=label, variable=var).grid(row=i, column=0, sticky="w", padx=10, pady=2)
+            btn = ttk.Checkbutton(box, text=label, variable=var)
+            btn.grid(row=i, column=0, sticky="w", padx=10, pady=2)
+            self.mod_btns[name] = btn
         self.hash_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(box, text="Hash image for chain of custody (MD5 + SHA-256)",
+        ttk.Checkbutton(box, text="Hash source for chain of custody (MD5 + SHA-256)",
                         variable=self.hash_var).grid(row=len(MODULE_LABELS), column=0, sticky="w", padx=10, pady=(8, 4))
 
         # --- run row ---
         run = ttk.Frame(root)
         run.pack(fill="x", **pad)
-        self.run_btn = ttk.Button(run, text="▶  Run analysis", command=self.start)
+        self.run_btn = ttk.Button(run, text="Run analysis", command=self.start)
         self.run_btn.pack(side="left")
         self.open_btn = ttk.Button(run, text="Open report", command=self.open_report, state="disabled")
         self.open_btn.pack(side="left", padx=8)
@@ -102,9 +117,27 @@ class App:
         self.report_path = None
         self.root.after(120, self.poll)
 
+    # ---- source type ----
+    def source_kind(self):
+        for label, kind in SOURCE_TYPES:
+            if label == self.src_var.get():
+                return kind
+        return "disk"
+
+    def on_source_change(self, _evt=None):
+        kind = self.source_kind()
+        self.src_label.config(text={"disk": "Image (first split part):",
+                                    "logical": "Folder of files:",
+                                    "unalloc": "Raw / unallocated file:"}[kind])
+        for name, btn in self.mod_btns.items():
+            btn.config(state=("normal" if kind == "disk" else "disabled"))
+
     # ---- pickers ----
     def pick_image(self):
-        p = filedialog.askopenfilename(title="Select the image (e.g. SCHARDT.001)")
+        if self.source_kind() == "logical":
+            p = filedialog.askdirectory(title="Select a folder of files")
+        else:
+            p = filedialog.askopenfilename(title="Select the image / raw file")
         if p:
             self.image_var.set(p)
 
@@ -113,84 +146,45 @@ class App:
         if p:
             self.out_var.set(p)
 
-    # ---- logging helpers (UI thread) ----
     def _log(self, text):
         self.log.insert("end", text + "\n")
         self.log.see("end")
 
     # ---- run ----
     def start(self):
+        kind = self.source_kind()
         selected = [n for n, v in self.mod_vars.items() if v.get()]
-        if not selected:
+        if kind == "disk" and not selected:
             messagebox.showwarning("mini-autopsy", "Pick at least one module.")
             return
         if not os.path.exists(self.image_var.get()):
-            messagebox.showerror("mini-autopsy", "Image not found:\n" + self.image_var.get())
+            messagebox.showerror("mini-autopsy", "Path not found:\n" + self.image_var.get())
             return
         self.run_btn.config(state="disabled")
         self.open_btn.config(state="disabled")
         self.log.delete("1.0", "end")
         self.progress.config(value=0)
-        opts = {"image": self.image_var.get(), "out": self.out_var.get(),
-                "modules": selected, "hash": self.hash_var.get()}
+        opts = {"source_kind": kind, "image": self.image_var.get(), "out": self.out_var.get(),
+                "modules": selected, "hash": self.hash_var.get(), "case": "NIST Hacking Case"}
         threading.Thread(target=self.worker, args=(opts,), daemon=True).start()
 
     def worker(self, opts):
         q = self.q
+
+        def log(s):
+            q.put(("log", s))
+
+        def prog(done, total):
+            q.put(("progress", 100.0 * done / total if total else 0))
+
         try:
-            os.makedirs(opts["out"], exist_ok=True)
-            q.put(("status", "Opening image…"))
-            image = Image(opts["image"])
-            q.put(("log", "[*] %d partition(s); NTFS at offset %d; %.2f GB"
-                   % (len(image.partitions), image.fs_offset, image.size / 1e9)))
-            custody = Custody(os.path.join(opts["out"], "chain_of_custody.json"))
-            custody.log("open-image", "+".join(os.path.basename(p) for p in image.parts),
-                        size_bytes=image.size)
-
-            img_hash = {}
-            if opts["hash"]:
-                q.put(("status", "Hashing image (chain of custody)…"))
-
-                def prog(done, total):
-                    q.put(("progress", 100.0 * done / total if total else 0))
-
-                img_hash = custody.hash_image(image, progress=prog)
-                q.put(("progress", 100.0))
-                q.put(("log", "[+] MD5    = " + img_hash["md5"]))
-                q.put(("log", "[+] SHA256 = " + img_hash["sha256"]))
-                if img_hash["md5"] == KNOWN_MD5:
-                    q.put(("log", "    \u2713 matches the acquisition hash"))
-
-            results = []
-            for name in opts["modules"]:
-                q.put(("status", "Running module: " + name))
-                q.put(("log", "[*] module: " + name))
-                res = mods.ALL[name].run(image, custody, opts["out"])
-                results.append(res)
-                for f in res["findings"][:3]:
-                    q.put(("log", "      - %s: %s" % (f["label"], f["value"])))
-
-            html, js = render(opts["out"], "NIST Hacking Case", image, img_hash, results,
-                              custody, opts["modules"])
-            custody.save()
+            q.put(("status", "Analyzing..."))
+            html, js, summary = run_analysis(opts, progress=prog, log=log)
+            q.put(("progress", 100.0))
             q.put(("log", "[+] report : " + html))
-            q.put(("done", html, self._summary(results, img_hash)))
+            q.put(("done", html, summary))
         except Exception as e:
             q.put(("error", str(e)))
-
-    @staticmethod
-    def _summary(results, img_hash):
-        bits = []
-        stats = {k: v for r in results for k, v in r.get("stats", {}).items()}
-        if "deleted_files" in stats:
-            bits.append("%d deleted" % stats["deleted_files"])
-        if "recycled_executables" in stats:
-            bits.append("%d recycled exes" % stats["recycled_executables"])
-        if "accounts" in stats:
-            bits.append("%d accounts" % stats["accounts"])
-        if img_hash.get("md5") == KNOWN_MD5:
-            bits.append("MD5 \u2713")
-        return "  ·  ".join(bits) if bits else "analysis complete"
 
     # ---- queue poll (UI thread) ----
     def poll(self):
@@ -205,7 +199,7 @@ class App:
                     self.progress.config(value=rest[0])
                 elif kind == "done":
                     self.report_path = rest[0]
-                    self.status.set("\u2713 Done  ·  " + rest[1])
+                    self.status.set("Done  -  " + rest[1])
                     self.run_btn.config(state="normal")
                     self.open_btn.config(state="normal")
                     self.open_report()

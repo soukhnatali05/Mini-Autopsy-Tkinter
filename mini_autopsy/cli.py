@@ -5,9 +5,7 @@ import time
 import argparse
 
 from . import __version__
-from .image import Image
-from .custody import Custody
-from .report import render
+from .core import run_analysis
 from . import modules as mods
 
 
@@ -25,46 +23,22 @@ def _progress(done, total):
 def cmd_analyze(args):
     t0 = time.time()
     print("mini-autopsy v%s" % __version__)
-    print("[*] Opening image: %s" % args.image)
-    image = Image(args.image)
-    print("    %d partition(s); NTFS at byte offset %d; %.2f GB"
-          % (len(image.partitions), image.fs_offset, image.size / 1e9))
-
-    out = args.out
-    os.makedirs(out, exist_ok=True)
-    custody = Custody(os.path.join(out, "chain_of_custody.json"))
-    custody.log("open-image", "+".join(os.path.basename(p) for p in image.parts),
-                size_bytes=image.size, partitions=len(image.partitions))
-
     if args.modules.strip().lower() == "all":
         selected = list(mods.DEFAULT)
     else:
         selected = [m.strip() for m in args.modules.split(",") if m.strip()]
-
-    img_hash = {}
-    if not args.no_hash_image:
-        print("[*] Hashing image for chain of custody…")
-        img_hash = custody.hash_image(image, progress=_progress)
-        print("\r    MD5    = %s        " % img_hash["md5"])
-        print("    SHA256 = %s" % img_hash["sha256"])
-
-    results = []
-    for name in selected:
-        mod = mods.ALL.get(name)
-        if not mod:
-            print("[!] unknown module: %s" % name)
-            continue
-        print("[*] Running module: %s" % name)
-        try:
-            results.append(mod.run(image, custody, out))
-        except Exception as e:
-            print("    [!] module %s failed: %s" % (name, e))
-
-    html_path, json_path = render(out, args.case, image, img_hash, results, custody, selected)
-    custody.save()
+    opts = {
+        "source_kind": args.source_type,
+        "image": args.image,
+        "out": args.out,
+        "modules": selected,
+        "hash": not args.no_hash_image,
+        "case": args.case,
+    }
+    html_path, json_path, summary = run_analysis(opts, progress=_progress, log=print)
     print("[+] HTML report : %s" % html_path)
     print("[+] findings.json: %s" % json_path)
-    print("[+] custody log : %s" % custody.log_path)
+    print("[+] %s" % summary)
     print("[+] Done in %.1fs" % (time.time() - t0))
 
 
@@ -76,7 +50,10 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("analyze", help="analyze a disk image")
     a.add_argument("--image", required=True,
-                   help="path to a raw dd image, the first split part (NAME.001), or a glob")
+                   help="path to a raw dd image / first split part (NAME.001); or a folder "
+                        "for --source-type logical; or a raw file for --source-type unalloc")
+    a.add_argument("--source-type", default="disk", choices=["disk", "logical", "unalloc"],
+                   help="disk image (default), logical files folder, or unallocated raw file")
     a.add_argument("--out", default="./report", help="output directory (default: ./report)")
     a.add_argument("--modules", default="all",
                    help='"all" (registry,identity,recycle,deleted) or a comma list; add "carve" explicitly')
