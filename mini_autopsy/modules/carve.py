@@ -1,84 +1,168 @@
-"""Carve module: recover JPEG and PNG images by header/footer signatures.
+"""Image-recovery module -> a thumbnail gallery.
 
-Scanning a multi-GB image byte-by-byte in Python is slow, so this module is
-deliberately bounded (scan_limit / max_files) and is opt-in rather than part
-of the default run. It demonstrates signature-based file carving; raise the
-caps for an exhaustive sweep.
+Two sources, both validated with Pillow so only genuinely decodable images
+are kept (and cleanly re-saved):
+
+  1. intact image files pulled out of the filesystem (user folders, cache);
+  2. images carved from the raw image by JPEG/PNG signature (recovers
+     deleted / unallocated pictures).
+
+Each kept image gets a 170px thumbnail; the report renders them as a gallery
+you can click through. Bounded by scan_limit / max_images for a quick run.
 """
+import io
 import os
+import hashlib
+import pytsk3
+
+try:
+    from PIL import Image as PILImage, ImageFile
+    ImageFile.LOAD_TRUNCATED_IMAGES = True
+    HAVE_PIL = True
+except Exception:
+    HAVE_PIL = False
 
 NAME = "carve"
-TITLE = "File carving — JPEG / PNG from image"
+TITLE = "Recovered images (gallery)"
+
+EXTS = (".jpg", ".jpeg", ".png", ".gif", ".bmp")
+# user / browsing areas first — the forensically interesting pictures
+USER_DIRS = [
+    "/Documents and Settings/Mr. Evil",
+    "/My Documents",
+    "/Documents and Settings/All Users/Documents",
+]
 
 JPEG_SOI = b"\xff\xd8\xff"
-JPEG_EOI = b"\xff\xd9"
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
-PNG_END = b"IEND\xaeB`\x82"
 
-SCAN_LIMIT = 512 * 1024 * 1024   # bytes of the image to scan
-MAX_FILES = 40
-MAX_CARVE = 20 * 1024 * 1024     # cap a single carved file at 20 MB
+THUMB = 170
+MIN_DIM = 100          # skip tiny icons / UI glyphs
+MAX_IMAGES = 48
+FS_SLOTS = 34          # reserve the rest for carved (deleted/unallocated) images
+MAX_BLOB = 4 * 1024 * 1024
+SCAN_LIMIT = 400 * 1024 * 1024
 CHUNK = 16 * 1024 * 1024
-OVERLAP = 1 * 1024 * 1024
+OVERLAP = 2 * 1024 * 1024
+
+
+def _keep(blob, out_dir, thumbs_dir, stem, label, seen):
+    """Validate a candidate image; if good, save a clean copy + thumbnail.
+    Returns a gallery dict or None."""
+    if not HAVE_PIL:
+        return None
+    try:
+        im = PILImage.open(io.BytesIO(blob))
+        im.load()
+    except Exception:
+        return None
+    w, h = im.size
+    if w < MIN_DIM or h < MIN_DIM:
+        return None
+    key = (w, h, hashlib.md5(blob[:4096]).hexdigest())
+    if key in seen:
+        return None
+    seen.add(key)
+    rgb = im.convert("RGB")
+    full_rel = os.path.join("carved", stem + ".png")
+    rgb.save(os.path.join(out_dir, full_rel))
+    th = rgb.copy()
+    th.thumbnail((THUMB, THUMB))
+    thumb_rel = os.path.join("carved", "thumbs", stem + ".png")
+    th.save(os.path.join(out_dir, thumb_rel))
+    return {"label": label, "dim": "%dx%d" % (w, h),
+            "full": full_rel.replace("\\", "/"), "thumb": thumb_rel.replace("\\", "/")}
+
+
+def _walk_files(image, base, depth=0, cap=4000):
+    """Yield (path, size) for files under base (bounded)."""
+    try:
+        d = image.fs.open_dir(path=base)
+    except Exception:
+        return
+    for entry in d:
+        try:
+            name = entry.info.name.name.decode(errors="ignore")
+        except Exception:
+            continue
+        if name in (".", ".."):
+            continue
+        meta = entry.info.meta
+        is_dir = bool(meta) and meta.type == pytsk3.TSK_FS_META_TYPE_DIR
+        path = base + "/" + name
+        if is_dir and depth < 8:
+            yield from _walk_files(image, path, depth + 1, cap)
+        elif meta and name.lower().endswith(EXTS):
+            yield path, meta.size
 
 
 def run(image, custody, workdir):
-    out_dir = os.path.join(workdir, "carved")
-    os.makedirs(out_dir, exist_ok=True)
+    out_dir = workdir
+    os.makedirs(os.path.join(out_dir, "carved", "thumbs"), exist_ok=True)
+    seen = set()
+    gallery = []
+    from_fs = 0
+    from_carve = 0
+
+    if not HAVE_PIL:
+        return {"module": NAME, "title": TITLE,
+                "findings": [{"label": "Pillow not installed", "value": "gallery skipped",
+                              "detail": "pip install pillow to enable the image gallery"}],
+                "stats": {}, "images": []}
+
+    # ---- 1) intact image files from the filesystem (largest first) ----
+    candidates = []
+    for base in USER_DIRS:
+        if image.exists(base):
+            for path, size in _walk_files(image, base):
+                if 2048 <= size <= MAX_BLOB:
+                    candidates.append((size, path))
+    candidates.sort(reverse=True)   # biggest images win the slots
+    for size, path in candidates:
+        if from_fs >= FS_SLOTS:
+            break
+        try:
+            blob = image.read_file(path)
+        except Exception:
+            continue
+        stem = "fs_%08x" % (hash(path) & 0xffffffff)
+        item = _keep(blob, out_dir, os.path.join(out_dir, "carved", "thumbs"),
+                     stem, path, seen)
+        if item:
+            custody.hash_bytes("image:" + os.path.basename(path), blob)
+            gallery.append(item)
+            from_fs += 1
+
+    # ---- 2) signature carving from the raw image (deleted/unallocated) ----
     size = min(image.size, SCAN_LIMIT)
     buf = b""
     base = 0
-    carved = {"jpg": 0, "png": 0}
-    findings = []
-
     offset = 0
-    while offset < size and sum(carved.values()) < MAX_FILES:
-        want = min(CHUNK, size - offset)
-        data = image.img.read(offset, want)
+    while offset < size and len(gallery) < MAX_IMAGES:
+        data = image.img.read(offset, min(CHUNK, size - offset))
         if not data:
             break
-        buf = buf + data
-        # --- JPEG ---
-        i = 0
-        while True:
-            s = buf.find(JPEG_SOI, i)
-            if s < 0:
-                break
-            e = buf.find(JPEG_EOI, s + 3)
-            if e < 0:
-                break
-            if e + 2 - s <= MAX_CARVE and carved["jpg"] + carved["png"] < MAX_FILES:
-                blob = buf[s:e + 2]
-                name = "carved_%08x.jpg" % (base + s)
-                with open(os.path.join(out_dir, name), "wb") as o:
-                    o.write(blob)
-                custody.hash_bytes("carved:" + name, blob)
-                carved["jpg"] += 1
-            i = e + 2
-        # --- PNG ---
-        i = 0
-        while True:
-            s = buf.find(PNG_SIG, i)
-            if s < 0:
-                break
-            e = buf.find(PNG_END, s + 8)
-            if e < 0:
-                break
-            if carved["jpg"] + carved["png"] < MAX_FILES:
-                blob = buf[s:e + 8]
-                name = "carved_%08x.png" % (base + s)
-                with open(os.path.join(out_dir, name), "wb") as o:
-                    o.write(blob)
-                custody.hash_bytes("carved:" + name, blob)
-                carved["png"] += 1
-            i = e + 8
-        # keep a tail overlap so signatures spanning a chunk boundary survive
+        buf += data
+        for sig in (JPEG_SOI, PNG_SIG):
+            i = 0
+            while len(gallery) < MAX_IMAGES:
+                s = buf.find(sig, i)
+                if s < 0:
+                    break
+                blob = buf[s:s + MAX_BLOB]
+                stem = "carve_%08x" % (base + s)
+                item = _keep(blob, out_dir, os.path.join(out_dir, "carved", "thumbs"),
+                             stem, "carved @ 0x%08x" % (base + s), seen)
+                if item:
+                    gallery.append(item)
+                    from_carve += 1
+                i = s + 3
         keep = min(OVERLAP, len(buf))
         base += len(buf) - keep
         buf = buf[-keep:]
-        offset += want
+        offset += len(data)
 
-    findings.append({"label": "Images carved", "value": "%d JPEG, %d PNG" % (carved["jpg"], carved["png"]),
-                     "detail": "scanned %d MiB (bounded); output in carved/" % (size // (1024 * 1024))})
+    findings = [{"label": "Images recovered", "value": str(len(gallery)),
+                 "detail": "%d from filesystem, %d carved from raw image" % (from_fs, from_carve)}]
     return {"module": NAME, "title": TITLE, "findings": findings,
-            "stats": {"carved_jpg": carved["jpg"], "carved_png": carved["png"]}}
+            "stats": {"images_recovered": len(gallery)}, "images": gallery}

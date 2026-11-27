@@ -27,6 +27,10 @@ HTML = Template("""<!doctype html>
  .proof td{background:#fff7ed}
  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
  code{background:#f1f5f9;padding:1px 5px;border-radius:4px}
+ .gallery{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}
+ .g{position:relative;display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;background:#111}
+ .g img{display:block;width:118px;height:118px;object-fit:cover}
+ .g span{position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,.72);color:#fff;font-size:10px;text-align:center;padding:1px 2px}
 </style></head><body>
 <header>
   <h1>mini-autopsy — triage report</h1>
@@ -51,6 +55,16 @@ HTML = Template("""<!doctype html>
      </tr>
    {% endfor %}
    </table>
+   {% if mod.images %}
+   <div class="gallery">
+     {% for im in mod.images %}
+       <a class="g" href="{{ im.full }}" target="_blank" title="{{ im.label }} ({{ im.dim }})">
+         <img src="{{ im.thumb }}" loading="lazy" alt="">
+         <span>{{ im.dim }}</span>
+       </a>
+     {% endfor %}
+   </div>
+   {% endif %}
  </section>
  {% endfor %}
  <section>
