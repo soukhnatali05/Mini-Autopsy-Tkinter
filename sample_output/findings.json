@@ -1,0 +1,318 @@
+{
+  "case": "NIST Hacking Case",
+  "generated_utc": "2026-11-27T01:40:43+00:00",
+  "image": {
+    "name": "SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008",
+    "size_bytes": 4871301120,
+    "md5": "aee4fcd9301c03b3b054623ca261959a",
+    "sha256": "65e2002fed0b286f49541c7e97dcec0dda913d51a063ceeed86782bdacda2312",
+    "bytes": 4871301120
+  },
+  "partitions": [
+    {
+      "addr": 0,
+      "start_sector": 0,
+      "sectors": 1,
+      "desc": "Primary Table (#0)"
+    },
+    {
+      "addr": 1,
+      "start_sector": 0,
+      "sectors": 63,
+      "desc": "Unallocated"
+    },
+    {
+      "addr": 2,
+      "start_sector": 63,
+      "sectors": 9510417,
+      "desc": "NTFS / exFAT (0x07)"
+    },
+    {
+      "addr": 3,
+      "start_sector": 9510480,
+      "sectors": 3780,
+      "desc": "Unallocated"
+    }
+  ],
+  "modules": [
+    {
+      "module": "registry",
+      "title": "Registry \u2014 OS, accounts, software, USB & network",
+      "findings": [
+        {
+          "label": "Operating system",
+          "value": "Microsoft Windows XP",
+          "detail": "Build 2600"
+        },
+        {
+          "label": "OS install date",
+          "value": "2004-08-19 22:48:27 UTC",
+          "detail": "InstallDate = 1092955707 (epoch)"
+        },
+        {
+          "label": "Registered owner",
+          "value": "Greg Schardt",
+          "detail": "RegisteredOrganization = N/A"
+        },
+        {
+          "label": "Computer name",
+          "value": "N-1A9ODN6ZXK4LQ",
+          "detail": ""
+        },
+        {
+          "label": "Time zone",
+          "value": "Central Standard Time (GMT-6)",
+          "detail": "Bias = 360 minutes"
+        },
+        {
+          "label": "User accounts (5)",
+          "value": "Administrator, Guest, HelpAssistant, Mr. Evil, SUPPORT_388945a0",
+          "detail": "SAM\\Domains\\Account\\Users\\Names"
+        },
+        {
+          "label": "Installed programs",
+          "value": "13 found",
+          "detail": "123 Write All Stored Passwords; Anonymizer Bar 2.0 (remove only); Cain & Abel v2.5 beta45; CuteFTP; Ethereal 0.10.6; Faber Toys; Fort\u00e9 Agent; Look@LAN 2.50 Build 29; Network Stumbler 0.4.0 (remove only); Powertoys For Windows XP; WebFldrs XP; WinPcap 3.01 alpha; mIRC"
+        },
+        {
+          "label": "Security / hacking tools flagged",
+          "value": "123 Write All Stored Passwords, Anonymizer Bar 2.0 (remove only), Cain & Abel v2.5 beta45, CuteFTP, Ethereal 0.10.6, Look@LAN 2.50 Build 29, Network Stumbler 0.4.0 (remove only), WinPcap 3.01 alpha",
+          "detail": "matched against a hacking-tool keyword list"
+        },
+        {
+          "label": "Network cards (2)",
+          "value": "Compaq WL110 Wireless LAN PC Card; Xircom CardBus Ethernet 100 + Modem 56 (Ethernet Interface)",
+          "detail": ""
+        }
+      ],
+      "stats": {
+        "accounts": 5,
+        "installed_programs": 13
+      }
+    },
+    {
+      "module": "identity",
+      "title": "Suspect identity \u2014 Look@LAN irunin.ini",
+      "findings": [
+        {
+          "label": "IDENTITY PROOF",
+          "value": "Greg Schardt  ==  Mr. Evil",
+          "detail": "one config file carries both the real name and the alias + administrator"
+        },
+        {
+          "label": "Registered user name",
+          "value": "Greg Schardt",
+          "detail": "%USERNAME%"
+        },
+        {
+          "label": "Windows/LAN user",
+          "value": "Mr. Evil",
+          "detail": "%LANUSER%"
+        },
+        {
+          "label": "Is administrator",
+          "value": "TRUE",
+          "detail": "%ISUSERNTADMIN%"
+        },
+        {
+          "label": "IP address",
+          "value": "192.168.1.111",
+          "detail": "%LANIP%"
+        },
+        {
+          "label": "MAC address",
+          "value": "0010a4933e09",
+          "detail": "%LANNIC%"
+        },
+        {
+          "label": "NIC vendor (from MAC OUI)",
+          "value": "Xircom",
+          "detail": "OUI 00:10:A4 is registered to Xircom"
+        }
+      ],
+      "stats": {
+        "identity_linked": true
+      }
+    },
+    {
+      "module": "recycle",
+      "title": "Recycle Bin \u2014 deleted items (INFO2)",
+      "findings": [
+        {
+          "label": "Executables in Recycle Bin",
+          "value": "4",
+          "detail": "counted Dc*.exe across all SID folders"
+        },
+        {
+          "label": "Recycler SID",
+          "value": "S-1-5-21-2000478354-688789844-1708537768-1003",
+          "detail": "contains 4 deleted item(s)"
+        },
+        {
+          "label": "Recovered original name",
+          "value": "lalsetup250.exe",
+          "detail": "C:\\Documents and Settings\\Mr. Evil\\Desktop\\lalsetup250.exe"
+        },
+        {
+          "label": "Recovered original name",
+          "value": "netstumblerinstaller_0_4_0.exe",
+          "detail": "C:\\Documents and Settings\\Mr. Evil\\Desktop\\netstumblerinstaller_0_4_0.exe"
+        },
+        {
+          "label": "Recovered original name",
+          "value": "WinPcap_3_01_a.exe",
+          "detail": "C:\\Documents and Settings\\Mr. Evil\\Desktop\\WinPcap_3_01_a.exe"
+        },
+        {
+          "label": "Recovered original name",
+          "value": "ethereal-setup-0.10.6.exe",
+          "detail": "C:\\Documents and Settings\\Mr. Evil\\Desktop\\ethereal-setup-0.10.6.exe"
+        }
+      ],
+      "stats": {
+        "recycled_items": 4,
+        "recycled_executables": 4
+      }
+    },
+    {
+      "module": "deleted",
+      "title": "Deleted files reported by the filesystem",
+      "findings": [
+        {
+          "label": "Files reported deleted (filesystem)",
+          "value": "365",
+          "detail": "directory entries flagged UNALLOCATED; 12541 entries scanned"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A4.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A4.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A5.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A5.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A6.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A6.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A7.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A7.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A8.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A8.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7A9.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7A9.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7AA.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7AA.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7AB.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7AB.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7AC.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7AC.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7B8.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7B8.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7B9.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7B9.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BA.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BA.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BB.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BB.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BC.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BC.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BD.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BD.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BE.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BE.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7BF.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7BF.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7C0.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7C0.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7CC.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7CC.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7CE.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7CE.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7CF.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7CF.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7D0.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7D0.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7D1.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7D1.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7D2.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7D2.tmp"
+        },
+        {
+          "label": "deleted",
+          "value": "MPC7D3.tmp",
+          "detail": "/Documents and Settings/Default User/MPC7D3.tmp"
+        }
+      ],
+      "stats": {
+        "deleted_files": 365,
+        "entries_scanned": 12541
+      }
+    }
+  ]
+}

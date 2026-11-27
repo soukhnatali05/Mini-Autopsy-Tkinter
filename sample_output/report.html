@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>mini-autopsy report — NIST Hacking Case</title>
+<style>
+ :root{--ink:#1f2933;--accent:#1f4e79;--muted:#6b7280;--line:#e5e7eb;--bg:#f8fafc;}
+ *{box-sizing:border-box} body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);margin:0;background:var(--bg);}
+ header{background:var(--accent);color:#fff;padding:28px 40px;}
+ header h1{margin:0;font-size:24px} header .sub{opacity:.85;margin-top:4px}
+ main{max-width:960px;margin:0 auto;padding:28px 40px;}
+ .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
+ .chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+ .chip b{color:var(--accent)}
+ section{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;overflow:hidden}
+ section>h2{margin:0;padding:14px 18px;font-size:16px;background:#f1f5f9;border-bottom:1px solid var(--line)}
+ table{width:100%;border-collapse:collapse}
+ td{padding:9px 18px;border-top:1px solid var(--line);vertical-align:top}
+ td.l{color:var(--muted);width:230px;font-size:13px}
+ td.v{font-weight:600}
+ td.v .d{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px;word-break:break-word}
+ .proof td{background:#fff7ed}
+ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
+ code{background:#f1f5f9;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header>
+  <h1>mini-autopsy — triage report</h1>
+  <div class="sub">NIST Hacking Case · generated 2026-11-27T01:40:43+00:00 · v1.0.0</div>
+</header>
+<main>
+ <div class="meta">
+   <div class="chip"><b>Image</b> SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008</div>
+   <div class="chip"><b>Size</b> 4.87 GB</div>
+   <div class="chip"><b>MD5</b> aee4fcd9301c03b3b054623ca261959a</div>
+   <div class="chip"><b>SHA-256</b> 65e2002fed0b286f49541c7e…</div>
+   <div class="chip"><b>Modules</b> registry, identity, recycle, deleted</div>
+ </div>
+ 
+ <section>
+   <h2>Registry — OS, accounts, software, USB & network</h2>
+   <table>
+   
+     <tr class="">
+       <td class="l">Operating system</td>
+       <td class="v">Microsoft Windows XP<span class="d">Build 2600</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">OS install date</td>
+       <td class="v">2004-08-19 22:48:27 UTC<span class="d">InstallDate = 1092955707 (epoch)</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Registered owner</td>
+       <td class="v">Greg Schardt<span class="d">RegisteredOrganization = N/A</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Computer name</td>
+       <td class="v">N-1A9ODN6ZXK4LQ</td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Time zone</td>
+       <td class="v">Central Standard Time (GMT-6)<span class="d">Bias = 360 minutes</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">User accounts (5)</td>
+       <td class="v">Administrator, Guest, HelpAssistant, Mr. Evil, SUPPORT_388945a0<span class="d">SAM\Domains\Account\Users\Names</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Installed programs</td>
+       <td class="v">13 found<span class="d">123 Write All Stored Passwords; Anonymizer Bar 2.0 (remove only); Cain & Abel v2.5 beta45; CuteFTP; Ethereal 0.10.6; Faber Toys; Forté Agent; Look@LAN 2.50 Build 29; Network Stumbler 0.4.0 (remove only); Powertoys For Windows XP; WebFldrs XP; WinPcap 3.01 alpha; mIRC</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Security / hacking tools flagged</td>
+       <td class="v">123 Write All Stored Passwords, Anonymizer Bar 2.0 (remove only), Cain & Abel v2.5 beta45, CuteFTP, Ethereal 0.10.6, Look@LAN 2.50 Build 29, Network Stumbler 0.4.0 (remove only), WinPcap 3.01 alpha<span class="d">matched against a hacking-tool keyword list</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Network cards (2)</td>
+       <td class="v">Compaq WL110 Wireless LAN PC Card; Xircom CardBus Ethernet 100 + Modem 56 (Ethernet Interface)</td>
+     </tr>
+   
+   </table>
+ </section>
+ 
+ <section>
+   <h2>Suspect identity — Look@LAN irunin.ini</h2>
+   <table>
+   
+     <tr class="proof">
+       <td class="l">IDENTITY PROOF</td>
+       <td class="v">Greg Schardt  ==  Mr. Evil<span class="d">one config file carries both the real name and the alias + administrator</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Registered user name</td>
+       <td class="v">Greg Schardt<span class="d">%USERNAME%</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Windows/LAN user</td>
+       <td class="v">Mr. Evil<span class="d">%LANUSER%</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Is administrator</td>
+       <td class="v">TRUE<span class="d">%ISUSERNTADMIN%</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">IP address</td>
+       <td class="v">192.168.1.111<span class="d">%LANIP%</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">MAC address</td>
+       <td class="v">0010a4933e09<span class="d">%LANNIC%</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">NIC vendor (from MAC OUI)</td>
+       <td class="v">Xircom<span class="d">OUI 00:10:A4 is registered to Xircom</span></td>
+     </tr>
+   
+   </table>
+ </section>
+ 
+ <section>
+   <h2>Recycle Bin — deleted items (INFO2)</h2>
+   <table>
+   
+     <tr class="">
+       <td class="l">Executables in Recycle Bin</td>
+       <td class="v">4<span class="d">counted Dc*.exe across all SID folders</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Recycler SID</td>
+       <td class="v">S-1-5-21-2000478354-688789844-1708537768-1003<span class="d">contains 4 deleted item(s)</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Recovered original name</td>
+       <td class="v">lalsetup250.exe<span class="d">C:\Documents and Settings\Mr. Evil\Desktop\lalsetup250.exe</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Recovered original name</td>
+       <td class="v">netstumblerinstaller_0_4_0.exe<span class="d">C:\Documents and Settings\Mr. Evil\Desktop\netstumblerinstaller_0_4_0.exe</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Recovered original name</td>
+       <td class="v">WinPcap_3_01_a.exe<span class="d">C:\Documents and Settings\Mr. Evil\Desktop\WinPcap_3_01_a.exe</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">Recovered original name</td>
+       <td class="v">ethereal-setup-0.10.6.exe<span class="d">C:\Documents and Settings\Mr. Evil\Desktop\ethereal-setup-0.10.6.exe</span></td>
+     </tr>
+   
+   </table>
+ </section>
+ 
+ <section>
+   <h2>Deleted files reported by the filesystem</h2>
+   <table>
+   
+     <tr class="">
+       <td class="l">Files reported deleted (filesystem)</td>
+       <td class="v">365<span class="d">directory entries flagged UNALLOCATED; 12541 entries scanned</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A4.tmp<span class="d">/Documents and Settings/Default User/MPC7A4.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A5.tmp<span class="d">/Documents and Settings/Default User/MPC7A5.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A6.tmp<span class="d">/Documents and Settings/Default User/MPC7A6.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A7.tmp<span class="d">/Documents and Settings/Default User/MPC7A7.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A8.tmp<span class="d">/Documents and Settings/Default User/MPC7A8.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7A9.tmp<span class="d">/Documents and Settings/Default User/MPC7A9.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7AA.tmp<span class="d">/Documents and Settings/Default User/MPC7AA.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7AB.tmp<span class="d">/Documents and Settings/Default User/MPC7AB.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7AC.tmp<span class="d">/Documents and Settings/Default User/MPC7AC.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7B8.tmp<span class="d">/Documents and Settings/Default User/MPC7B8.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7B9.tmp<span class="d">/Documents and Settings/Default User/MPC7B9.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BA.tmp<span class="d">/Documents and Settings/Default User/MPC7BA.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BB.tmp<span class="d">/Documents and Settings/Default User/MPC7BB.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BC.tmp<span class="d">/Documents and Settings/Default User/MPC7BC.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BD.tmp<span class="d">/Documents and Settings/Default User/MPC7BD.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BE.tmp<span class="d">/Documents and Settings/Default User/MPC7BE.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7BF.tmp<span class="d">/Documents and Settings/Default User/MPC7BF.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7C0.tmp<span class="d">/Documents and Settings/Default User/MPC7C0.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7CC.tmp<span class="d">/Documents and Settings/Default User/MPC7CC.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7CE.tmp<span class="d">/Documents and Settings/Default User/MPC7CE.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7CF.tmp<span class="d">/Documents and Settings/Default User/MPC7CF.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7D0.tmp<span class="d">/Documents and Settings/Default User/MPC7D0.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7D1.tmp<span class="d">/Documents and Settings/Default User/MPC7D1.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7D2.tmp<span class="d">/Documents and Settings/Default User/MPC7D2.tmp</span></td>
+     </tr>
+   
+     <tr class="">
+       <td class="l">deleted</td>
+       <td class="v">MPC7D3.tmp<span class="d">/Documents and Settings/Default User/MPC7D3.tmp</span></td>
+     </tr>
+   
+   </table>
+ </section>
+ 
+ <section>
+   <h2>Chain of custody</h2>
+   <table>
+     <tr><td class="l">Actions logged</td><td class="v">7<span class="d">see chain_of_custody.json</span></td></tr>
+     <tr><td class="l">Artifacts hashed</td><td class="v">6</td></tr>
+   </table>
+ </section>
+</main>
+<footer>mini-autopsy is a teaching triage tool, not a replacement for a full forensic suite. Cross-validate findings against Autopsy.</footer>
+</body></html>

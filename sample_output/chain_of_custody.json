@@ -1,0 +1,57 @@
+[
+  {
+    "time_utc": "2026-11-27T01:40:30+00:00",
+    "action": "open-image",
+    "target": "SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008",
+    "size_bytes": 4871301120,
+    "partitions": 4
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-image",
+    "target": "SCHARDT.001+SCHARDT.002+SCHARDT.003+SCHARDT.004+SCHARDT.005+SCHARDT.006+SCHARDT.007+SCHARDT.008",
+    "md5": "aee4fcd9301c03b3b054623ca261959a",
+    "sha256": "65e2002fed0b286f49541c7e97dcec0dda913d51a063ceeed86782bdacda2312",
+    "bytes": 4871301120
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-artifact",
+    "target": "hive:software",
+    "md5": "85af9ce354890337ceb62c712607372d",
+    "sha256": "e761dc28d24b505a5d20ebfd971096207fee034a9ce20a9a7376eabb7ba16947",
+    "bytes": 8650752
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-artifact",
+    "target": "hive:system",
+    "md5": "3e4f17d1e4d84e276658f36ebbda18df",
+    "sha256": "dd72deff556db947246d7df9c1218eb851852d5de337e49c4b803a76411422b5",
+    "bytes": 2621440
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-artifact",
+    "target": "hive:sam",
+    "md5": "e389433f2b6ef1633f01a2013368fd57",
+    "sha256": "dd3a8a2c70c5fdd300bdf4f301f7b5acbb8d5643f6a88e43854828a14e55421c",
+    "bytes": 262144
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-artifact",
+    "target": "file:irunin.ini",
+    "md5": "4cae7cbee2c6022cbf9e30874042c091",
+    "sha256": "3600c43b24dbf31792bd304bbb53b134fac10bc8cc6e360a59d3b34500ebdb46",
+    "bytes": 18197
+  },
+  {
+    "time_utc": "2026-11-27T01:40:43+00:00",
+    "action": "hash-artifact",
+    "target": "file:INFO2:S-1-5-21-2000478354-688789844-1708537768-1003",
+    "md5": "feb4b138086193c9efd98877c93b1a2d",
+    "sha256": "92b3ccd7393474754d2453338b65e0c910c3f074dccc243deae072c62f9bbb1e",
+    "bytes": 3220
+  }
+]

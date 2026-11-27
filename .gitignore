@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+report/
+out/
+*.hive
+*.dd
+*.E01
+SCHARDT.*
+.DS_Store
