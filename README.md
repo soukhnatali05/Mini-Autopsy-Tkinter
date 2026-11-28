@@ -15,7 +15,7 @@ into an **HTML + JSON report** backed by a **chain-of-custody log**. Everything 
 is independently **cross-validated against Autopsy**.
 
 <p align="center">
-  <img src="docs/desktop-app.png" alt="mini-autopsy desktop app" width="85%">
+  <img src="docs/desktop-app.png" alt="mini-autopsy desktop app" width="820">
 </p>
 
 ---
@@ -25,11 +25,15 @@ is independently **cross-validated against Autopsy**.
 - [Why it exists](#why-it-exists)
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [Key findings (NIST Hacking Case)](#key-findings-nist-hacking-case)
 - [Data source types](#data-source-types)
 - [What it extracts](#what-it-extracts)
+- [Dependencies](#dependencies)
 - [Install](#install)
 - [Usage](#usage)
+- [Project structure](#project-structure)
 - [Output](#output)
+- [Limitations](#limitations)
 - [Cross-validation](#cross-validation)
 - [Tech stack](#tech-stack)
 - [Authors](#authors)
@@ -64,39 +68,73 @@ number it prints can be checked against a full suite.
 
 ## Screenshots
 
-### Desktop app & data-source picker
-Pick the image, choose the data-source type, tick the modules, and press **Run analysis**.
+Example images from a real run on the NIST Hacking Case.
+
+**Desktop app**
 
 <p align="center">
-  <img src="docs/data-source-picker.png" alt="Data-source-type picker" width="48%">
-  &nbsp;
-  <img src="docs/chain-of-custody.png" alt="Chain-of-custody log" width="48%">
+  <img src="docs/desktop-app.png" alt="Desktop app" width="820">
 </p>
 
-### Interactive HTML report
-A dashboard overview, then searchable/paginated tables and a recovered-image gallery.
+**Data-source-type picker**
 
 <p align="center">
-  <img src="docs/report-dashboard.png" alt="Report dashboard" width="48%">
-  &nbsp;
-  <img src="docs/searchable-tables.png" alt="Searchable, paginated tables" width="48%">
+  <img src="docs/data-source-picker.png" alt="Data-source-type picker" width="820">
 </p>
 
+**Report dashboard**
+
 <p align="center">
-  <img src="docs/image-gallery.png" alt="Recovered-image gallery" width="70%">
+  <img src="docs/report-dashboard.png" alt="Report dashboard" width="820">
 </p>
 
-### Example module output
-Each module renders its own page — e.g. the **identity** module surfaces the owner-to-alias
-link, and the **registry** module flags known hacking tools among installed programs.
+**Searchable, paginated tables**
 
 <p align="center">
-  <img src="docs/identity-module.png" alt="Identity module output" width="48%">
-  &nbsp;
-  <img src="docs/registry-module.png" alt="Registry module output" width="48%">
+  <img src="docs/searchable-tables.png" alt="Searchable, paginated tables" width="820">
+</p>
+
+**Recovered-image gallery**
+
+<p align="center">
+  <img src="docs/image-gallery.png" alt="Recovered-image gallery" width="820">
+</p>
+
+**Identity module** — the owner-to-alias link
+
+<p align="center">
+  <img src="docs/identity-module.png" alt="Identity module output" width="820">
+</p>
+
+**Registry module** — installed programs with hacking tools flagged
+
+<p align="center">
+  <img src="docs/registry-module.png" alt="Registry module output" width="820">
+</p>
+
+**Chain-of-custody log**
+
+<p align="center">
+  <img src="docs/chain-of-custody.png" alt="Chain-of-custody log" width="820">
 </p>
 
 ---
+
+## Key findings (NIST Hacking Case)
+
+Running `mini-autopsy` against the NIST image surfaced the following (all cross-validated against
+Autopsy):
+
+- **Owner & identity** — registered owner **Greg Schardt**, who used the alias **"Mr. Evil"** and
+  held administrator rights (from the Look@LAN `irunin.ini`).
+- **System** — **Windows XP**, computer name **N-1A9ODN6ZXK4LQ**, workgroup **EVIL**.
+- **Accounts** — **5** user accounts (SAM); the only active user is **Mr. Evil**.
+- **Network** — **2** network cards; host IP **192.168.1.111**, MAC **00:10:A4:93:3E:09** (Xircom).
+- **Hacking tools** — installed sniffing / cracking tools flagged: **Ethereal, WinPcap, Network
+  Stumbler, Cain & Abel, 123WASP, Look@LAN**.
+- **Deleted data** — **4** tool installers recovered from the Recycle Bin; **365** files reported
+  deleted by the file system.
+- **Integrity** — image **MD5 = `aee4fcd9301c03b3b054623ca261959a`**, matching the acquisition hash.
 
 ## Data source types
 
@@ -121,6 +159,19 @@ Like Autopsy's *Select Data Source Type*, you choose what you are feeding it:
 Every module also appends a timestamped, hashed entry to `chain_of_custody.json`.
 
 ---
+
+## Dependencies
+
+| Package | Why it's needed |
+|---|---|
+| **Python 3.9+** | runtime |
+| [`pytsk3`](https://github.com/py4n6/pytsk) | The Sleuth Kit bindings — raw/split image and file-system access |
+| [`regipy`](https://github.com/mkorman90/regipy) | Windows registry hive parsing |
+| [`jinja2`](https://palletsprojects.com/p/jinja/) | renders the HTML report |
+| `Pillow` *(optional)* | only for the `carve` module (image validation + thumbnails) |
+| `tkinter` | the desktop GUI — ships with standard CPython, no install needed |
+
+The three required packages are pinned in [`requirements.txt`](requirements.txt).
 
 ## Install
 
@@ -161,6 +212,36 @@ python -m mini_autopsy analyze --image /path/SCHARDT.001 --modules registry,iden
 `--image` accepts a single raw `dd`, the **first split part** (`NAME.001`, siblings
 auto-detected), or a glob.
 
+## Project structure
+
+```
+mini-autopsy/
+├── mini_autopsy/            # the Python package
+│   ├── __main__.py          # entry point: python -m mini_autopsy ...
+│   ├── cli.py               # command-line interface
+│   ├── gui.py               # Tkinter desktop app
+│   ├── core.py              # analysis orchestration
+│   ├── image.py             # raw / split image access (pytsk3)
+│   ├── sources.py           # data-source types (disk image / logical / unallocated)
+│   ├── custody.py           # chain-of-custody log + hashing
+│   ├── report.py            # HTML / JSON report rendering (jinja2)
+│   └── modules/             # the analysis modules
+│       ├── registry.py
+│       ├── identity.py
+│       ├── recycle.py
+│       ├── deleted.py
+│       └── carve.py
+├── sample_output/           # an example generated report (report.html + json)
+├── docs/                    # README screenshots
+├── launch-gui.bat           # Windows double-click launcher
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
+
+A ready-made example report lives in [`sample_output/`](sample_output) — open `report.html` to
+see what the tool produces without running it.
+
 ## Output
 
 ```
@@ -171,6 +252,20 @@ report/
   hives/                 # extracted SOFTWARE / SYSTEM / SAM
   carved/                # carved images (if the carve module ran)
 ```
+
+## Limitations
+
+- **A triage tool, not a full suite** — it targets the specific artifacts this investigation
+  relied on, not every possible artifact an examiner might want.
+- **Windows-focused** — the registry, SAM and Recycle Bin parsing assume a Windows (NTFS / FAT)
+  image.
+- **Dead-box only** — it analyses a static disk image; there is no live-memory or network
+  analysis.
+- **Install friction on Windows** — `pytsk3` and `regipy` build most reliably on Linux / WSL.
+- **Carving is basic** — signature-based and bounded (opt-in); it recovers common image types
+  from unallocated space but is not a full file-carver and may miss fragmented files.
+- **Not court-grade** — intended for learning, triage and cross-validation against established
+  suites, not as a sole forensic authority.
 
 ## Cross-validation
 
