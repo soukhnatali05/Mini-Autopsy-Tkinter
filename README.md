@@ -101,8 +101,4 @@ explained in the project report.
 - Natali Soukh ([@soukhnatali05](https://github.com/soukhnatali05))
 - Zainab Taha ([@zainabthaa](https://github.com/zainabthaa))
 
-Built for CS 4065 Digital Forensics (NIST Hacking Case).
 
-## License
-
-MIT — teaching project.
