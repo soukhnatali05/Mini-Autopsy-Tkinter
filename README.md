@@ -101,4 +101,6 @@ explained in the project report.
 - Natali Soukh ([@soukhnatali05](https://github.com/soukhnatali05))
 - Zainab Taha ([@zainabthaa](https://github.com/zainabthaa))
 
+## License
 
+MIT — teaching/experimental project.
